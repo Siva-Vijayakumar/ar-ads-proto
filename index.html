@@ -49,55 +49,66 @@
   </body>
 </html> -->
 
+<!DOCTYPE html>
 <html>
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- MindAR and A-Frame -->
     <script src="https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.1.4/dist/mindar-image.prod.js"></script>
     <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.1.4/dist/mindar-image-aframe.prod.js"></script>
   </head>
-
   <body>
     <a-scene
       mindar-image="imageTargetSrc: targets.mind;"
       color-space="sRGB"
       renderer="colorManagement: true, physicallyCorrectLights"
       vr-mode-ui="enabled: false"
-      device-orientation-permission-ui="enabled: false">
-
-      <!-- Load assets -->
+      device-orientation-permission-ui="enabled: true"
+    >
       <a-assets>
-        <a-asset-item id="model" src="aa.glb"></a-asset-item>
+        <video
+          id="video"
+          src="aa.mp4"
+          preload="auto"
+          loop
+          crossorigin="anonymous"
+          playsinline
+          webkit-playsinline
+          muted
+        ></video>
       </a-assets>
 
-      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+      <!-- Enable device motion (VR-like) -->
+      <a-camera position="0 0 0" look-controls="enabled: true"></a-camera>
 
-      <!-- MindAR target -->
+      <!-- Video anchored to the tracked image -->
       <a-entity mindar-image-target="targetIndex: 0">
-        <!-- 3D model -->
-        <a-gltf-model
-          id="model-entity"
-          src="#model"
+        <a-plane
+          id="video-plane"
+          material="src: #video; transparent: false;"
           position="0 0 0"
-          scale="0.5 0.5 0.5"
-          rotation="0 180 0"
-          visible="false">
-        </a-gltf-model>
+          rotation="0 0 0"
+          width="1.2"
+          height="0.68"
+        ></a-plane>
       </a-entity>
+
+      <script>
+        const video = document.querySelector("#video");
+        const targetEntity = document.querySelector("[mindar-image-target]");
+        const videoPlane = document.querySelector("#video-plane");
+
+        targetEntity.addEventListener("targetFound", () => {
+          video.play();
+          videoPlane.setAttribute("visible", "true");
+        });
+
+        targetEntity.addEventListener("targetLost", () => {
+          video.pause();
+          video.currentTime = 0;
+          videoPlane.setAttribute("visible", "false");
+        });
+      </script>
     </a-scene>
-
-    <script>
-      const targetEntity = document.querySelector("[mindar-image-target]");
-      const model = document.querySelector("#model-entity");
-
-      targetEntity.addEventListener("targetFound", () => {
-        model.setAttribute("visible", true);
-      });
-
-      targetEntity.addEventListener("targetLost", () => {
-        model.setAttribute("visible", false);
-      });
-    </script>
   </body>
 </html>
