@@ -6,45 +6,48 @@
     <script src="https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.1.4/dist/mindar-image-aframe.prod.js"></script>
   </head>
   <body>
-    <a-scene mindar-image="imageTargetSrc: targets.mind;" 
-             color-space="sRGB" 
-             renderer="colorManagement: true, physicallyCorrectLights" 
-             vr-mode-ui="enabled: false" 
-             device-orientation-permission-ui="enabled: false">
-
+    <a-scene
+      mindar-image="imageTargetSrc: targets.mind;"
+      color-space="sRGB"
+      renderer="colorManagement: true, physicallyCorrectLights"
+      vr-mode-ui="enabled: false"
+      device-orientation-permission-ui="enabled: false"
+    >
       <a-assets>
-       
-        <video id="video" src="aa.mp4" preload="auto" loop crossorigin="anonymous" playsinline webkit-playsinline muted></video>
+        <video
+          id="video"
+          src="aa.mp4"
+          preload="auto"
+          loop
+          crossorigin="anonymous"
+          playsinline
+          webkit-playsinline
+          muted
+        ></video>
       </a-assets>
-
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-
       <a-entity mindar-image-target="targetIndex: 0">
-       
-        <a-plane id="video-plane" 
-                 material="src: #video;" 
-                 position="0 0 0" 
-                 rotation="0 0 0" 
-                 width="1" 
-                 height="0.562">
+        <a-plane
+          id="video-plane"
+          material="src: #video;"
+          position="0 0 0"
+          rotation="0 0 0"
+          width="1"
+          height="0.562"
+        >
         </a-plane>
       </a-entity>
-
       <script>
-        // Play video when target is detected
         const video = document.querySelector("#video");
         const targetEntity = document.querySelector("[mindar-image-target]");
-
         targetEntity.addEventListener("targetFound", () => {
           video.play();
         });
-
         targetEntity.addEventListener("targetLost", () => {
           video.pause();
           video.currentTime = 0;
         });
       </script>
-
     </a-scene>
   </body>
 </html>
